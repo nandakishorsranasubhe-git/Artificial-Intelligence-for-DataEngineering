@@ -11,14 +11,14 @@ A practical, production-minded roadmap for data engineers moving into Generative
 - [How to Use This Roadmap](#how-to-use-this-roadmap)
 - [Guiding Principles](#guiding-principles)
 - [Roadmap at a Glance](#roadmap-at-a-glance)
-- [Phase 0: Setup and Readiness](#phase-0-setup-and-readiness)
-- [Phase 1: Generative AI and LLM Fundamentals](#phase-1-generative-ai-and-llm-fundamentals)
-- [Phase 2: Embeddings, Search, and RAG](#phase-2-embeddings-search-and-rag)
-- [Phase 3: AI Application Engineering](#phase-3-ai-application-engineering)
-- [Phase 4: Agents and Tool-Using Workflows](#phase-4-agents-and-tool-using-workflows)
-- [Phase 5: Evaluation, LLMOps, Security, and Reliability](#phase-5-evaluation-llmops-security-and-reliability)
-- [Phase 6: AI Data Engineering and Infrastructure](#phase-6-ai-data-engineering-and-infrastructure)
-- [Phase 7: Specializations and Capstone](#phase-7-specializations-and-capstone)
+- [Phase 0: Setup and Readiness](./phase-0-setup-and-readiness/README.md)
+- [Phase 1: Generative AI and LLM Fundamentals](./phase-1-generative-ai-llm-fundamentals/README.md)
+- [Phase 2: Embeddings, Search, and RAG](./phase-2-embeddings-search-rag/README.md)
+- [Phase 3: AI Application Engineering](./phase-3-ai-application-engineering/README.md)
+- [Phase 4: Agents and Tool-Using Workflows](./phase-4-agents-tool-workflows/README.md)
+- [Phase 5: Evaluation, LLMOps, Security, and Reliability](./phase-5-evaluation-llmops-security-reliability/README.md)
+- [Phase 6: AI Data Engineering and Infrastructure](./phase-6-ai-data-engineering-infrastructure/README.md)
+- [Phase 7: Specializations and Capstone](./phase-7-specializations-capstone/README.md)
 - [Portfolio Project Sequence](#portfolio-project-sequence)
 - [Suggested Learning Schedule](#suggested-learning-schedule)
 - [Definition of Done](#definition-of-done)
@@ -115,25 +115,6 @@ Create a small Python service that reads a public or synthetic dataset, validate
 - Tool/function calling as a structured request to application code; the model does not execute tools by itself.
 - Provider/model selection by quality, latency, context, data handling, availability, and total cost.
 
-### Project 1: LLM Pipeline Incident Triage
-
-Build a small service that ingests synthetic Airflow/Spark failure logs, groups related messages, and asks an LLM to return a strict JSON incident summary.
-
-**Requirements**
-
-- Pydantic or equivalent schema validation.
-- Include source log IDs in the result.
-- Retry transient errors with bounded backoff.
-- Redact obvious secrets and personal data before sending prompts.
-- Record model, prompt version, latency, token use, and outcome.
-- Do not let the model restart a job or modify infrastructure.
-
-**Acceptance criteria**
-
-- Invalid model output is rejected or safely retried.
-- The result distinguishes evidence from hypotheses.
-- A documented sample run includes estimated cost and known failure cases.
-
 ### Completion check
 
 Explain tokens, context windows, model inference, structured output, and why LLM output needs validation. Implement an API call with robust error handling and cost/latency logging.
@@ -186,27 +167,6 @@ Explain tokens, context windows, model inference, structured output, and why LLM
 - RAG evaluation toolkits such as Ragas or DeepEval are optional instruments; understand the underlying metrics and validate scores against human labels.
 - Evaluate ingestion coverage, freshness, duplicate rate, and deletion correctness too.
 
-### Project 2: Version-Aware Engineering Knowledge Assistant
-
-Index synthetic or public runbooks, data dictionaries, pipeline documentation, and incident notes. Answer operational questions with citations, freshness metadata, and permission checks.
-
-**Requirements**
-
-- PostgreSQL + pgvector or another clearly documented vector backend.
-- Hybrid search and a reranker comparison.
-- Incremental ingestion with content-hash deduplication.
-- Update and deletion tests.
-- Source citations and a safe “I don’t know” response.
-- Evaluation dataset with retrieval and answer metrics.
-- ACL filtering before LLM context construction.
-
-**Acceptance criteria**
-
-- Every answer cites retrievable sources.
-- A changed document becomes discoverable without a full rebuild.
-- A deleted document no longer appears in retrieval.
-- Record baseline quality, latency, and cost.
-
 ### Completion check
 
 Trace a document from source to answer. Explain how chunking, ACLs, freshness, embedding versions, retrieval quality, and citations affect system behavior.
@@ -226,19 +186,6 @@ Trace a document from source to answer. Explain how chunking, ACLs, freshness, e
 - Caching: exact response cache, semantic cache, and invalidation risks.
 - Background processing with Airflow or a queue; do not hold long jobs in an HTTP request.
 - API and application observability: structured logs, request IDs, traces, and safe error messages.
-
-### Project 3: Production-Shaped RAG API
-
-Wrap Project 2 behind an API with authentication, streaming, health checks, structured logs, and a background indexing endpoint.
-
-**Acceptance criteria**
-
-- API validates input and output.
-- Tenant/user identity is enforced in retrieval.
-- Secrets are externalized.
-- Slow ingestion is asynchronous and restartable.
-- Logs avoid storing raw sensitive prompts by default.
-- Docker Compose provides a repeatable local setup.
 
 ## Phase 4: Agents and Tool-Using Workflows
 
@@ -264,19 +211,6 @@ Build safe, narrow tools that can:
 - Draft (but not execute) a data quality check or pipeline change.
 
 Do not expose unrestricted shell, arbitrary SQL writes, secrets, or production mutation tools to a model.
-
-### Project 4: Governed Data Operations Assistant
-
-Create a bounded LangGraph or equivalent workflow that receives a question, searches catalog/runbook metadata, optionally runs a read-only query, cites sources, and asks for human approval before any write or operational action.
-
-**Acceptance criteria**
-
-- SQL is restricted to allowlisted schemas and read-only operations.
-- User permissions are checked by application code.
-- Every tool call is logged with actor, arguments (redacted as needed), result, and timing.
-- Maximum steps, tool timeouts, and token budgets are enforced.
-- Agent can stop safely when tools fail or evidence is weak.
-- Evaluation covers tool selection, argument correctness, policy adherence, and task completion.
 
 ### Completion check
 
@@ -332,17 +266,6 @@ Explain why a normal workflow may be safer than an agent. Demonstrate bounded to
 - Batch offline work; control concurrency and retry amplification.
 - Quantization and self-hosting trade-offs: infrastructure, quality, operations, privacy, and utilization.
 - GPU basics: memory, throughput, batching, KV cache, and serving concepts; learn vLLM/TGI only if self-hosting is a goal.
-
-### Project 5: LLM Quality and Cost Control Plane
-
-Build a scheduled evaluation and monitoring pipeline that runs a fixed RAG/agent test set after every release and emits quality, latency, error, and cost reports.
-
-**Acceptance criteria**
-
-- Results are comparable across model/prompt/index versions.
-- Failed thresholds block promotion or trigger a visible warning.
-- Traces can be inspected without exposing unnecessary raw data.
-- Dashboard includes business quality and operational metrics.
 
 ## Phase 6: AI Data Engineering and Infrastructure
 
@@ -426,30 +349,6 @@ Choose one primary cloud deeply.
 - Architecture decision records and threat models.
 - Cost allocation and ownership across ingestion, storage, retrieval, and inference.
 
-### Project 6: CDC-Driven AI Knowledge Platform
-
-Build a production-shaped platform that ingests source records and documents, incrementally updates a governed retrieval index, and serves the content to Project 4.
-
-**Requirements**
-
-- Airflow orchestration; Spark only where volume makes distributed processing useful.
-- Bronze/silver/serving layers in a lakehouse or relational/object-storage equivalent.
-- CDC or change manifests for inserts, updates, deletes, and ACL changes.
-- Idempotent, restartable embedding and indexing.
-- Versioned parser, chunker, embedding model, and index schema.
-- Reconciliation job comparing source state with indexed state.
-- Data quality checks, lineage, freshness metrics, and dead-letter handling.
-- Role-aware retrieval and deletion propagation.
-- Cloud deployment and documented cost model.
-
-**Acceptance criteria**
-
-- Reprocessing a batch does not create duplicates.
-- Update, deletion, and permission revocation become effective and are measurable.
-- Failed batches can be replayed without losing successful work.
-- Every retrieved chunk traces to a source revision and processing version.
-- Pipeline and API have operational dashboards and runbooks.
-
 ## Phase 7: Specializations and Capstone
 
 Select one or two specializations after completing the core projects.
@@ -499,44 +398,6 @@ Select one or two specializations after completing the core projects.
 - Deterministic checks remain the enforcement mechanism.
 - Require evidence, confidence thresholds, human review, and feedback loops.
 - Measure reduction in investigation time and false alarms.
-
-### Capstone: Governed Data Engineering Copilot
-
-Combine the platform, RAG application, and bounded tools into one system for a data engineering team.
-
-**User journeys**
-
-1. Ask what a table means and see catalog and documentation citations.
-2. Ask why a pipeline failed and get evidence-linked diagnosis.
-3. Ask when a dataset was last updated and inspect lineage/freshness.
-4. Request a read-only, bounded data query with SQL and source display.
-5. Draft a quality check or remediation plan and submit it for human approval.
-6. Ask a question that lacks evidence and receive a clear abstention.
-
-**Capstone package**
-
-- Architecture diagram and data-flow description.
-- Threat model and access-control model.
-- Reproducible local environment and deployment guide.
-- Synthetic/public demo dataset and ingestion pipeline.
-- Evaluation dataset, metrics, and known limitations.
-- Dashboards, alerts, runbooks, and rollback instructions.
-- Cost estimate and architecture decision records.
-- Short demo showing normal, failure, permission-denied, and no-evidence paths.
-
-## Portfolio Project Sequence
-
-| # | Project | Main skills | Portfolio evidence |
-|---|---|---|---|
-| 1 | LLM Pipeline Incident Triage | APIs, schema validation, prompt design, retries | Sample inputs/outputs, latency and cost |
-| 2 | Version-Aware Engineering Knowledge Assistant | Ingestion, hybrid retrieval, citations, evaluation | Retrieval benchmark and update/delete behavior |
-| 3 | Production-Shaped RAG API | FastAPI, auth, streaming, Docker, observability | API docs, architecture, operational notes |
-| 4 | Governed Data Operations Assistant | LangGraph, tool use, SQL guardrails, approvals | Traces, policy tests, agent evaluation |
-| 5 | LLM Quality and Cost Control Plane | LLMOps, evaluation automation, monitoring | Version comparison dashboard |
-| 6 | CDC-Driven AI Knowledge Platform | Airflow, lakehouse, CDC, Spark, governance | Replayable end-to-end pipeline and runbooks |
-| 7 | Governed Data Engineering Copilot | Integration and production design | Complete capstone demo and documentation |
-
-For every project, include: problem statement, architecture, setup, data lineage, privacy assumptions, cost/latency measurements, evaluation, failure handling, screenshots or demo, and limitations.
 
 ## Suggested Learning Schedule
 
@@ -631,3 +492,152 @@ As this repository grows, useful additions include:
 - `runbooks/`: failure diagnosis, replay, rollback, and incident procedures.
 
 Keep the README focused on the learning path; place long tutorials and code walkthroughs in separate files and link them here.
+
+## Portfolio Project Sequence
+
+| # | Project | Main skills | Portfolio evidence |
+|---|---|---|---|
+| 1 | LLM Pipeline Incident Triage | APIs, schema validation, prompt design, retries | Sample inputs/outputs, latency and cost |
+| 2 | Version-Aware Engineering Knowledge Assistant | Ingestion, hybrid retrieval, citations, evaluation | Retrieval benchmark and update/delete behavior |
+| 3 | Production-Shaped RAG API | FastAPI, auth, streaming, Docker, observability | API docs, architecture, operational notes |
+| 4 | Governed Data Operations Assistant | LangGraph, tool use, SQL guardrails, approvals | Traces, policy tests, agent evaluation |
+| 5 | LLM Quality and Cost Control Plane | LLMOps, evaluation automation, monitoring | Version comparison dashboard |
+| 6 | CDC-Driven AI Knowledge Platform | Airflow, lakehouse, CDC, Spark, governance | Replayable end-to-end pipeline and runbooks |
+| 7 | Governed Data Engineering Copilot | Integration and production design | Complete capstone demo and documentation |
+
+For every project, include: problem statement, architecture, setup, data lineage, privacy assumptions, cost/latency measurements, evaluation, failure handling, screenshots or demo, and limitations.
+
+## Projects: Complete After the Theory Syllabus
+
+Build these in sequence. Each brief includes its requirements and acceptance criteria.
+
+### Project 1: LLM Pipeline Incident Triage
+
+Build a small service that ingests synthetic Airflow/Spark failure logs, groups related messages, and asks an LLM to return a strict JSON incident summary.
+
+**Requirements**
+
+- Pydantic or equivalent schema validation.
+- Include source log IDs in the result.
+- Retry transient errors with bounded backoff.
+- Redact obvious secrets and personal data before sending prompts.
+- Record model, prompt version, latency, token use, and outcome.
+- Do not let the model restart a job or modify infrastructure.
+
+**Acceptance criteria**
+
+- Invalid model output is rejected or safely retried.
+- The result distinguishes evidence from hypotheses.
+- A documented sample run includes estimated cost and known failure cases.
+
+
+### Project 2: Version-Aware Engineering Knowledge Assistant
+
+Index synthetic or public runbooks, data dictionaries, pipeline documentation, and incident notes. Answer operational questions with citations, freshness metadata, and permission checks.
+
+**Requirements**
+
+- PostgreSQL + pgvector or another clearly documented vector backend.
+- Hybrid search and a reranker comparison.
+- Incremental ingestion with content-hash deduplication.
+- Update and deletion tests.
+- Source citations and a safe “I don’t know” response.
+- Evaluation dataset with retrieval and answer metrics.
+- ACL filtering before LLM context construction.
+
+**Acceptance criteria**
+
+- Every answer cites retrievable sources.
+- A changed document becomes discoverable without a full rebuild.
+- A deleted document no longer appears in retrieval.
+- Record baseline quality, latency, and cost.
+
+
+### Project 3: Production-Shaped RAG API
+
+Wrap Project 2 behind an API with authentication, streaming, health checks, structured logs, and a background indexing endpoint.
+
+**Acceptance criteria**
+
+- API validates input and output.
+- Tenant/user identity is enforced in retrieval.
+- Secrets are externalized.
+- Slow ingestion is asynchronous and restartable.
+- Logs avoid storing raw sensitive prompts by default.
+- Docker Compose provides a repeatable local setup.
+
+
+### Project 4: Governed Data Operations Assistant
+
+Create a bounded LangGraph or equivalent workflow that receives a question, searches catalog/runbook metadata, optionally runs a read-only query, cites sources, and asks for human approval before any write or operational action.
+
+**Acceptance criteria**
+
+- SQL is restricted to allowlisted schemas and read-only operations.
+- User permissions are checked by application code.
+- Every tool call is logged with actor, arguments (redacted as needed), result, and timing.
+- Maximum steps, tool timeouts, and token budgets are enforced.
+- Agent can stop safely when tools fail or evidence is weak.
+- Evaluation covers tool selection, argument correctness, policy adherence, and task completion.
+
+
+### Project 5: LLM Quality and Cost Control Plane
+
+Build a scheduled evaluation and monitoring pipeline that runs a fixed RAG/agent test set after every release and emits quality, latency, error, and cost reports.
+
+**Acceptance criteria**
+
+- Results are comparable across model/prompt/index versions.
+- Failed thresholds block promotion or trigger a visible warning.
+- Traces can be inspected without exposing unnecessary raw data.
+- Dashboard includes business quality and operational metrics.
+
+
+### Project 6: CDC-Driven AI Knowledge Platform
+
+Build a production-shaped platform that ingests source records and documents, incrementally updates a governed retrieval index, and serves the content to Project 4.
+
+**Requirements**
+
+- Airflow orchestration; Spark only where volume makes distributed processing useful.
+- Bronze/silver/serving layers in a lakehouse or relational/object-storage equivalent.
+- CDC or change manifests for inserts, updates, deletes, and ACL changes.
+- Idempotent, restartable embedding and indexing.
+- Versioned parser, chunker, embedding model, and index schema.
+- Reconciliation job comparing source state with indexed state.
+- Data quality checks, lineage, freshness metrics, and dead-letter handling.
+- Role-aware retrieval and deletion propagation.
+- Cloud deployment and documented cost model.
+
+**Acceptance criteria**
+
+- Reprocessing a batch does not create duplicates.
+- Update, deletion, and permission revocation become effective and are measurable.
+- Failed batches can be replayed without losing successful work.
+- Every retrieved chunk traces to a source revision and processing version.
+- Pipeline and API have operational dashboards and runbooks.
+
+
+### Capstone: Governed Data Engineering Copilot
+
+Combine the platform, RAG application, and bounded tools into one system for a data engineering team.
+
+**User journeys**
+
+1. Ask what a table means and see catalog and documentation citations.
+2. Ask why a pipeline failed and get evidence-linked diagnosis.
+3. Ask when a dataset was last updated and inspect lineage/freshness.
+4. Request a read-only, bounded data query with SQL and source display.
+5. Draft a quality check or remediation plan and submit it for human approval.
+6. Ask a question that lacks evidence and receive a clear abstention.
+
+**Capstone package**
+
+- Architecture diagram and data-flow description.
+- Threat model and access-control model.
+- Reproducible local environment and deployment guide.
+- Synthetic/public demo dataset and ingestion pipeline.
+- Evaluation dataset, metrics, and known limitations.
+- Dashboards, alerts, runbooks, and rollback instructions.
+- Cost estimate and architecture decision records.
+- Short demo showing normal, failure, permission-denied, and no-evidence paths.
